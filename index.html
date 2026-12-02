@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendario Académico 2027 | Universidad Autónoma Tomás Frías</title>
+<meta name="description" content="Plataforma oficial del Calendario Académico 2027 de la UATF. Consulta fechas de clases, matrículas, becas y admisión.">
+<meta property="og:title" content="Calendario Académico 2027 — UATF">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#192F50">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============ RESET & TOKENS ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#192F50;
+  --navy-2:#0F1E36;
+  --red:#C51D34;
+  --green:#27854A;
+  --sky:#38BDF8;
+  --yellow:#EAB308;
+  --purple:#8B5CF6;   /* Trámites */
+  --teal:#0D9488;     /* Actividades */
+  --maroon:#800020;   /* Admisión (Bordo) */
+  --gold:#B58B48;
+  
+  --white:#FFFFFF;
+  --gray:#F3F5F8;
+  --gray-2:#E3E7EE;
+  --text:#1F2937;
+  --text-soft:#5B6678;
+  --shadow:0 8px 28px rgba(15,30,54,.08);
+  --shadow-lg:0 20px 60px rgba(15,30,54,.14);
+  --radius:14px;
+  --radius-sm:10px;
+  --ff-title:'Playfair Display',Georgia,serif;
+  --ff-body:'Montserrat',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --transition:.35s cubic-bezier(.4,0,.2,1);
+
+  --header-h:64px;
+  --sidebar-w:260px;
+  --sidebar-w-collapsed:72px;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+html,body{height:100%}
+body{
+  font-family:var(--ff-body);color:var(--text);background:var(--gray);
+  line-height:1.6;overflow-x:hidden;font-size:16px;
+  -webkit-text-size-adjust:100%;
+}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+h1,h2,h3,h4{font-family:var(--ff-title);color:var(--navy);line-height:1.15;font-weight:700}
+
+
+/* ============ BANNER FOTO DEL MES ============ */
+.month-banner{
+  position:relative;height:130px;border-radius:12px;overflow:hidden;margin-bottom:.9rem;
+  background:linear-gradient(135deg,var(--navy),var(--navy-2));
+}
+@media (min-width:768px){.month-banner{height:190px}}
+.month-banner img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transition:opacity .6s ease;
+}
+.month-banner img.loaded{opacity:1}
+.month-banner::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(15,30,54,.88) 0%,rgba(15,30,54,.35) 55%,rgba(15,30,54,.05) 100%);
+}
+.month-banner .mb-text{position:absolute;left:1rem;right:1rem;bottom:.8rem;z-index:2;color:#fff}
+.month-banner .mb-kicker{
+  display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+  background:var(--red);padding:.15rem .55rem;border-radius:20px;margin-bottom:.35rem;
+}
+.month-banner .mb-title{font-family:var(--ff-title);font-size:1.15rem;font-weight:700;line-height:1.15;color:#fff}
+.month-banner .mb-sub{font-size:.74rem;opacity:.9;margin-top:.15rem}
+@media (min-width:768px){.month-banner .mb-title{font-size:1.5rem}}
+.cal-day .ind-bar.fin{background:#fff!important;box-shadow:inset 0 0 0 2px currentColor}
+.ind-bar.fin.c-student{color:var(--green)}.ind-bar.fin.c-becas{color:var(--sky)}.ind-bar.fin.c-matriculas{color:var(--yellow)}.ind-bar.fin.c-feriados{color:var(--red)}.ind-bar.fin.c-recesos,.ind-bar.fin.c-other{color:var(--navy)}.ind-bar.fin.c-staff{color:var(--navy-2)}.ind-bar.fin.c-tramites{color:var(--purple)}.ind-bar.fin.c-actividades{color:var(--teal)}.ind-bar.fin.c-admision{color:var(--maroon)}
+.cal-day .indicators{flex-wrap:wrap}
+.cal-day.bg-recesos{background:rgba(25,47,80,.08)}
+.cal-hint{font-size:.7rem;color:var(--text-soft);margin-top:.5rem}
+
+/* ============ LAYOUT ============ */
+.app{
+  display:grid;
+  grid-template-columns:var(--sidebar-w) 1fr;
+  grid-template-rows:var(--header-h) 1fr;
+  grid-template-areas:"header header" "sidebar main";
+  min-height:100vh;
+  transition:grid-template-columns var(--transition);
+}
+.app.collapsed{grid-template-columns:var(--sidebar-w-collapsed) 1fr}
+
+/* ============ HEADER ============ */
+.site-header{
+  grid-area:header;position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--gray-2);
+  box-shadow:0 2px 14px rgba(15,30,54,.06);
+  display:flex;align-items:center;height:var(--header-h);
+}
+.header-inner{
+  width:100%;padding:.5rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+}
+.brand{display:flex;align-items:center;gap:.7rem;min-width:0;flex:1}
+.brand-shield{
+  width:42px;height:42px;flex-shrink:0;border-radius:50%;
+  background:linear-gradient(135deg,var(--navy),var(--navy-2));
+  display:grid;place-items:center;color:var(--gold);
+  font-family:var(--ff-title);font-weight:900;font-size:1.05rem;
+  box-shadow:0 4px 14px rgba(25,47,80,.25);
+  overflow:hidden;
+}
+.brand-shield img{width:100%;height:100%;object-fit:contain;padding:2px;}
+.brand-text{min-width:0;flex:1}
+.brand-text strong{
+  display:block;font-family:var(--ff-title);color:var(--navy);
+  font-size:.92rem;letter-spacing:.3px;line-height:1.1;
+  white-space:normal;word-wrap:break-word;
+}
+.brand-text span{display:block;font-size:.66rem;color:var(--text-soft);letter-spacing:.6px;text-transform:uppercase;margin-top:2px}
+
+.header-actions{display:flex;align-items:center;gap:.5rem;flex-shrink:0}
+.icon-btn{
+  width:42px;height:42px;border-radius:10px;display:grid;place-items:center;
+  background:var(--gray);color:var(--navy);
+  transition:background var(--transition),transform var(--transition);
+}
+.icon-btn:hover,.icon-btn:focus-visible{background:var(--gray-2);transform:translateY(-1px)}
+
+/* ============ SIDEBAR ============ */
+.sidebar{
+  grid-area:sidebar;background:#fff;border-right:1px solid var(--gray-2);
+  position:sticky;top:var(--header-h);
+  height:calc(100vh - var(--header-h));
+  overflow-y:auto;overflow-x:hidden;z-index:50;
+  transition:width var(--transition);
+  display:flex;flex-direction:column;
+}
+.sidebar-inner{padding:.9rem .6rem;display:flex;flex-direction:column;gap:.15rem;flex:1}
+.nav-label{
+  font-size:.62rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text-soft);
+  padding:.5rem .8rem .35rem;opacity:1;transition:opacity var(--transition);
+}
+.nav-link{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.7rem .8rem;border-radius:10px;
+  font-size:.84rem;font-weight:600;color:var(--navy);
+  letter-spacing:.2px;position:relative;
+  transition:background var(--transition),color var(--transition);
+  min-height:44px;white-space:nowrap;overflow:hidden;
+}
+.nav-link svg{flex-shrink:0;width:20px;height:20px}
+.nav-link .label{transition:opacity var(--transition),width var(--transition)}
+.nav-link:hover,.nav-link:focus-visible{background:var(--gray)}
+.nav-link.active{
+  background:linear-gradient(90deg,rgba(25,47,80,.10),rgba(25,47,80,.03));
+  color:var(--navy);
+}
+.nav-link.active::before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
+  background:var(--red);border-radius:0 3px 3px 0;
+}
+.sidebar-footer{
+  padding:.8rem;border-top:1px solid var(--gray-2);
+  font-size:.66rem;color:var(--text-soft);text-align:center;letter-spacing:.3px;
+}
+.collapse-btn{
+  display:none;align-items:center;justify-content:center;gap:.5rem;
+  padding:.6rem .8rem;margin:.6rem;border-radius:10px;background:var(--gray);
+  color:var(--navy);font-size:.75rem;font-weight:600;
+  transition:background var(--transition);
+}
+.collapse-btn:hover{background:var(--gray-2)}
+.collapse-btn svg{transition:transform var(--transition)}
+.app.collapsed .nav-link .label,
+.app.collapsed .nav-label{opacity:0;width:0;pointer-events:none}
+.app.collapsed .collapse-btn svg{transform:rotate(180deg)}
+.app.collapsed .sidebar-footer{opacity:0}
+@media (min-width:1024px){.collapse-btn{display:flex}}
+
+/* ============ MAIN ============ */
+.main{grid-area:main;padding:1.2rem;overflow-x:hidden;min-width:0}
+.view{display:none;animation:fadeUp .35s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ============ HERO / INICIO ============ */
+.hero-welcome{
+  border-radius:18px;overflow:hidden;
+  box-shadow:var(--shadow-lg);margin-bottom:2rem;background:#fff;
+}
+.hero-img-container{
+  width:100%;height:clamp(200px, 30vw, 320px);
+  background:var(--navy);background-image:var(--hero-img);
+  background-size:cover;background-position:center;
+  position:relative;
+}
+.hero-img-container::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent 60%, rgba(15,30,54,0.4));
+}
+.hero-text-container{
+  padding:2rem 1.5rem;background:var(--navy);color:#fff;
+}
+.hero-eyebrow{
+  display:inline-block;font-size:.68rem;letter-spacing:3px;
+  text-transform:uppercase;font-weight:600;color:var(--gold);
+  margin-bottom:.8rem;
+}
+.hero-welcome h1{
+  color:#fff;font-size:clamp(1.6rem,4vw,2.4rem);
+  font-weight:700;line-height:1.2;margin-bottom:.5rem;
+}
+.hero-welcome h1 em{font-style:italic;color:var(--gold)}
+.hero-desc{
+  font-size:clamp(.85rem,2vw,1rem);color:rgba(255,255,255,.9);
+  max-width:650px;margin-bottom:1.5rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.85rem 1.6rem;border-radius:99px;font-weight:600;
+  font-size:.82rem;letter-spacing:.5px;text-transform:uppercase;
+  transition:transform var(--transition),box-shadow var(--transition),background var(--transition);
+  min-height:46px;
+}
+.btn-primary{background:var(--red);color:#fff;box-shadow:0 10px 30px rgba(197,29,52,.35)}
+.btn-primary:hover,.btn-primary:focus-visible{
+  transform:translateY(-2px);box-shadow:0 14px 38px rgba(197,29,52,.45);
+}
+
+/* ============ FAQ ============ */
+.faq-section{margin-bottom:2.5rem;}
+.faq-title{
+  font-family:var(--ff-body);font-size:1.1rem;font-weight:700;
+  color:var(--navy);margin-bottom:1rem;
+}
+.faq-grid{
+  display:grid;gap:.8rem;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+}
+.faq-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#fff;border-radius:12px;padding:1rem 1.2rem;
+  border:1.5px solid var(--gray-2);color:var(--navy);
+  font-size:.9rem;font-weight:600;text-align:left;
+  transition:all var(--transition);box-shadow:var(--shadow);
+}
+.faq-btn:hover,.faq-btn:focus-visible{
+  border-color:var(--red);transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(197,29,52,.12);
+}
+.faq-btn .arrow{
+  width:28px;height:28px;border-radius:50%;background:var(--gray);
+  display:grid;place-items:center;color:var(--navy);flex-shrink:0;
+  transition:background var(--transition),color var(--transition);
+}
+.faq-btn:hover .arrow{background:var(--red);color:#fff}
+
+/* ============ SECTION HEAD ============ */
+.section-head{max-width:820px;margin-bottom:1.4rem}
+.section-head .kicker{
+  display:inline-block;font-size:.68rem;letter-spacing:3px;
+  text-transform:uppercase;font-weight:700;color:var(--red);margin-bottom:.5rem;
+}
+.section-head h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-bottom:.5rem}
+.section-head p{color:var(--text-soft);font-size:.92rem}
+
+/* ============ LISTADOS ============ */
+.info-block{
+  background:#fff;border-radius:var(--radius);padding:1.2rem;
+  box-shadow:var(--shadow);border-left:4px solid var(--navy);
+  margin-bottom:1rem;
+}
+.info-block h3{
+  font-size:1.05rem;color:var(--navy);margin-bottom:.7rem;
+  display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+}
+.info-block h3 .tag-mini{
+  font-family:var(--ff-body);font-size:.6rem;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;
+  background:var(--gray);color:var(--text-soft);
+}
+.info-list{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.info-list li{
+  display:grid;grid-template-columns:1fr auto;gap:.8rem;align-items:start;
+  padding:.75rem 0;border-bottom:1px dashed var(--gray-2);font-size:.84rem;
+}
+.info-list li:last-child{border-bottom:none}
+.info-list li .info-title{
+  color:var(--navy);font-weight:600;display:block;line-height:1.35;
+  word-wrap:break-word;overflow-wrap:anywhere;
+}
+.info-list li .info-desc{
+  display:block;font-size:.72rem;color:var(--text-soft);
+  margin-top:.15rem;line-height:1.4;
+}
+.info-list li .info-date{
+  color:var(--red);font-weight:600;font-size:.74rem;
+  white-space:normal;text-align:right;padding-top:.15rem;
+  min-width:0;overflow-wrap:anywhere;
+}
+
+/* ============ CALENDARIO MENSUAL ============ */
+.filter-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}
+.chip{
+  padding:.45rem .85rem;border-radius:99px;font-size:.72rem;font-weight:600;
+  background:#fff;border:1.5px solid var(--gray-2);color:var(--navy);
+  transition:all var(--transition);min-height:34px;letter-spacing:.3px;
+}
+.chip:hover,.chip:focus-visible{border-color:var(--navy)}
+.chip.active{color:#fff;border-color:transparent}
+
+/* Colores de los filtros activos */
+.chip[data-filter="all"].active{background:var(--navy);}
+.chip[data-filter="student"].active{background:var(--green);}
+.chip[data-filter="becas"].active{background:var(--sky); color:var(--navy);}
+.chip[data-filter="matriculas"].active{background:var(--yellow); color:var(--navy);}
+.chip[data-filter="feriados"].active{background:var(--red);}
+.chip[data-filter="staff"].active{background:var(--navy-2);}
+.chip[data-filter="tramites"].active{background:var(--purple);}
+.chip[data-filter="actividades"].active{background:var(--teal);}
+.chip[data-filter="admision"].active{background:var(--maroon);} /* NUEVO BOTÓN BORDO */
+
+.calendar-layout{
+  display:grid;
+  gap:1.5rem;
+  grid-template-columns:minmax(0, 1fr);
+}
+@media (min-width:1100px){
+  .calendar-layout{
+    grid-template-columns:minmax(0, 1fr);
+    justify-items:center;
+    align-items:start;
+  }
+  .calendar-layout .calendar-card,
+  .calendar-layout .cal-sidebar{
+    width:94%;
+    margin-inline:auto;
+  }
+  .calendar-layout .cal-day{min-height:110px}
+}
+
+.calendar-card{
+  background:#fff;border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:.9rem;width:100%;
+  min-width:0;margin-inline:auto;
+}
+@media (min-width:640px){.calendar-card{padding:1.2rem}}
+@media (max-width:639px){.calendar-card{padding:.6rem}}
+
+.cal-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.8rem}
+.cal-toolbar h3{font-size:1.02rem;text-align:center;flex:1;text-transform:capitalize;min-width:0}
+.cal-nav-btn{
+  width:40px;height:40px;border-radius:10px;background:var(--navy);
+  color:#fff;display:grid;place-items:center;flex-shrink:0;
+  transition:background var(--transition),transform var(--transition);
+}
+.cal-nav-btn:hover,.cal-nav-btn:focus-visible{background:var(--red);transform:scale(1.05)}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:100%}
+.cal-grid .dow{
+  text-align:center;font-size:.62rem;font-weight:700;letter-spacing:.5px;
+  color:var(--text-soft);padding:.25rem 0;text-transform:uppercase;
+}
+.cal-day{
+  position:relative;min-height:64px;border-radius:8px;background:#fff;
+  padding:4px;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:space-between;
+  border:1.5px solid var(--gray-2);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;
+  cursor:pointer;text-align:left;overflow:hidden;width:100%;min-width:0;
+}
+@media (min-width:768px){.cal-day{min-height:78px}}
+.cal-day.empty{pointer-events:none;opacity:0;background:transparent;border-color:transparent}
+.cal-day:hover,.cal-day:focus-visible{
+  transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,30,54,.1);
+  border-color:rgba(25,47,80,.3);z-index:2;
+}
+
+/* Fondos suaves de celdas */
+.cal-day.bg-student{background:rgba(39,133,74,.05)}
+.cal-day.bg-becas{background:rgba(56,189,248,.08)}
+.cal-day.bg-matriculas{background:rgba(234,179,8,.08)}
+.cal-day.bg-feriados{background:rgba(197,29,52,.08)}
+.cal-day.bg-other{background:rgba(25,47,80,.04)}
+.cal-day.bg-tramites{background:rgba(139,92,246,.08)}
+.cal-day.bg-actividades{background:rgba(13,148,136,.08)}
+.cal-day.bg-admision{background:rgba(128,0,32,.05)} /* Fondo sutil Bordo */
+
+.cal-day .num{
+  font-size:.8rem;font-weight:600;color:var(--text);
+  line-height:1;padding:2px 4px;border-radius:6px;z-index:1;
+}
+.cal-day.weekend .num{color:var(--red)}
+.cal-day.today .num{background:var(--red);color:#fff}
+.cal-day.selected{background:var(--navy)!important;border-color:var(--navy)}
+.cal-day.selected .num{color:#fff;background:rgba(255,255,255,.15)}
+
+.cal-day .indicators{
+  display:flex;gap:3px;width:100%;justify-content:center;margin-top:auto;padding-bottom:2px;
+}
+.cal-day .ind-bar{width:6px;height:6px;border-radius:50%;}
+
+.ind-bar.c-student{background:var(--green)}
+.ind-bar.c-becas{background:var(--sky)}
+.ind-bar.c-matriculas{background:var(--yellow)}
+.ind-bar.c-feriados{background:var(--red)}
+.ind-bar.c-other{background:var(--navy)}
+.ind-bar.c-recesos{background:var(--navy)}
+.ind-bar.c-staff{background:var(--navy-2)}
+.ind-bar.c-tramites{background:var(--purple)}
+.ind-bar.c-actividades{background:var(--teal)}
+.ind-bar.c-admision{background:var(--maroon)} /* Indicador Bordo */
+
+.cal-day.feriado .num{color:var(--red);font-weight:800}
+
+@media (max-width:767px){
+  .cal-day{min-height:52px;padding:3px 2px}
+  .cal-day .num{font-size:.75rem}
+  .cal-day .ind-bar{width:5px;height:5px}
+}
+
+.cal-legend{
+  display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin-top:.9rem;
+  padding-top:.8rem;border-top:1px solid var(--gray-2);
+  font-size:.66rem;color:var(--text-soft);
+}
+.cal-legend span{display:inline-flex;align-items:center;gap:.35rem;font-weight:600}
+.cal-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* ============ SIDEBAR DERECHO ============ */
+.cal-sidebar{display:flex;flex-direction:column;gap:1.2rem;min-width:0;}
+.phrase-card{
+  background:var(--navy);color:#fff;border-radius:var(--radius);
+  padding:1.5rem 1.2rem;box-shadow:var(--shadow);
+  border-left:4px solid var(--gold);
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:100px;
+}
+.phrase-card p{
+  font-family:var(--ff-title);font-style:italic;
+  font-size:1rem;line-height:1.4;color:#fff;
+}
+.phrase-card small{
+  display:block;font-family:var(--ff-body);font-style:normal;
+  font-size:.68rem;color:var(--gold);letter-spacing:2px;
+  text-transform:uppercase;margin-top:.6rem;font-weight:600;
+}
+
+/* ============ VENTANA EMERGENTE (MODAL) ============ */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,30,54,.6);
+  backdrop-filter:blur(4px);z-index:2000;display:none;
+  align-items:center;justify-content:center;padding:1rem;
+}
+.modal-backdrop.open{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.modal{
+  background:#fff;border-radius:var(--radius);max-width:560px;width:100%;
+  max-height:85vh;display:flex;flex-direction:column;
+  position:relative;animation:scaleIn .3s ease;
+  box-shadow:0 24px 60px rgba(15,30,54,.3);
+}
+@keyframes scaleIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+
+.modal-header{
+  background:var(--navy);color:#fff;padding:1.2rem 1.5rem;
+  border-radius:var(--radius) var(--radius) 0 0;
+  position:relative;flex-shrink:0;
+}
+.modal-header h3{color:#fff;font-size:1.25rem;margin-bottom:.2rem;padding-right:2.5rem;}
+.modal-header .modal-date{
+  font-size:.75rem;letter-spacing:1px;text-transform:uppercase;
+  color:var(--gold);font-weight:600;
+}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;width:34px;height:34px;
+  border-radius:50%;background:rgba(255,255,255,.15);color:#fff;
+  display:grid;place-items:center;font-size:1rem;
+  transition:background var(--transition);
+}
+.modal-close:hover{background:rgba(255,255,255,.3)}
+
+.modal-body{padding:1.2rem 1.5rem;overflow-y:auto;flex:1;}
+.modal-act-item{
+  background:var(--gray);border-radius:10px;padding:1rem;
+  margin-bottom:.8rem;border-left:4px solid var(--navy);
+  position:relative;
+}
+.modal-act-item:last-child{margin-bottom:0}
+.modal-act-item .ma-cat{
+  display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;
+  margin-bottom:.4rem;color:#fff;
+}
+.ma-cat.c-student{background:var(--green)}
+.ma-cat.c-becas{background:var(--sky); color:var(--navy);}
+.ma-cat.c-matriculas{background:var(--yellow); color:var(--navy);}
+.ma-cat.c-feriados{background:var(--red)}
+.ma-cat.c-other{background:var(--navy)}
+.ma-cat.c-recesos{background:var(--navy)}
+.ma-cat.c-staff{background:var(--navy-2)}
+.ma-cat.c-tramites{background:var(--purple)}
+.ma-cat.c-actividades{background:var(--teal)}
+.ma-cat.c-admision{background:var(--maroon)}
+
+.modal-act-item h4{
+  font-family:var(--ff-body);font-size:.92rem;color:var(--navy);
+  margin-bottom:.3rem;font-weight:700;
+}
+.modal-act-item .ma-time{
+  display:inline-block;font-size:.72rem;color:var(--red);
+  font-weight:600;margin-bottom:.4rem;
+}
+.modal-act-item p{font-size:.82rem;color:var(--text-soft);line-height:1.5;}
+
+.modal-option-btn {
+  width: 100%; text-align: left; cursor: pointer;
+  transition: background .2s;
+}
+.modal-option-btn:hover {
+  background: #e5e7eb;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1023px){
+  .app{grid-template-columns:1fr;grid-template-areas:"header" "main";grid-template-rows:var(--header-h) 1fr;}
+  .sidebar{
+    position:fixed;top:var(--header-h);left:0;
+    width:280px;height:calc(100vh - var(--header-h));
+    transform:translateX(-100%);transition:transform var(--transition);
+    box-shadow:var(--shadow-lg);z-index:200;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .collapse-btn{display:none}
+  .sidebar-backdrop{
+    display:none;position:fixed;inset:0;top:var(--header-h);
+    background:rgba(15,30,54,.5);z-index:150;backdrop-filter:blur(2px);
+  }
+  .sidebar-backdrop.open{display:block;animation:fadeIn .2s ease}
+  .main{padding:1rem}
+  
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{border-radius:20px 20px 0 0;max-width:100%;max-height:90vh;animation:slideUp .3s ease;}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .modal-header{border-radius:20px 20px 0 0}
+}
+
+@media (max-width:767px){
+  .info-list li{grid-template-columns:1fr;gap:.4rem;}
+  .info-list li .info-date{text-align:left;padding-top:0;}
+}
+
+.menu-btn{display:none}
+@media (max-width:1023px){.menu-btn{display:grid}}
+
+.hidden{display:none!important}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px}
+
+.site-footer{
+  margin-top:2rem;padding:1.2rem;border-top:1px solid var(--gray-2);
+  text-align:center;font-size:.72rem;color:var(--text-soft);
+}
+.site-footer strong{color:var(--navy)}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:.6rem;min-width:0;flex:1">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <a href="#" class="brand" data-nav="inicio">
+          <div class="brand-shield" id="headerLogo">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="brand-text">
+            <strong>Universidad Autónoma Tomás Frías</strong>
+            <span>Vicerrectorado · DSA</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+      <div class="nav-label">Navegación</div>
+      <button class="nav-link active" data-nav="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span class="label">Inicio</span>
+      </button>
+      <button class="nav-link" data-nav="calendario">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+        <span class="label">Calendario académico</span>
+      </button>
+      <button class="nav-link" data-nav="becas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span class="label">Becas</span>
+      </button>
+      <button class="nav-link" data-nav="matriculas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        <span class="label">Matrículas</span>
+      </button>
+      <button class="nav-link" data-nav="admision">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+        <span class="label">Admisión</span>
+      </button>
+      <button class="nav-link" data-nav="actividades">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span class="label">Actividades</span>
+      </button>
+    </div>
+    <button class="collapse-btn" id="collapseBtn" aria-label="Cerrar menú">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+      <span id="collapseLabel">Cerrar menú</span>
+    </button>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- VISTA: INICIO -->
+    <section class="view active" id="view-inicio">
+      <div class="hero-welcome">
+        <div class="hero-img-container" id="welcomeHeroImg"></div>
+        <div class="hero-text-container">
+          <span class="hero-eyebrow" id="greeting">Bienvenidos a la gestión 2027</span>
+          <h1 id="welcome-title">Un nuevo año, nuevas oportunidades.</h1>
+          <p class="hero-desc">Consulta las fechas y actividades que acompañarán tu experiencia universitaria durante la gestión 2027.</p>
+          <button class="btn btn-primary" data-nav="calendario">
+            Explorar calendario
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="faq-section">
+        <h2 class="faq-title">¿Qué estás buscando?</h2>
+        <div class="faq-grid" id="faqGrid"></div>
+      </div>
+
+      <footer class="site-footer">
+        <strong>Universidad Autónoma Tomás Frías</strong> · Calendario Académico Gestión 2027
+      </footer>
+    </section>
+
+    <!-- VISTA: CALENDARIO ACADÉMICO -->
+    <section class="view" id="view-calendario">
+      <div class="section-head">
+        <span class="kicker">Calendario</span>
+        <h2>Explora la gestión 2027</h2>
+        <p>Haz clic en un día para ver sus actividades detalladas.</p>
+      </div>
+
+      <div class="calendar-layout">
+        <div class="calendar-card">
+          <div class="month-banner" id="monthBanner">
+            <img id="monthBannerImg" alt="" loading="lazy">
+            <div class="mb-text">
+              <span class="mb-kicker" id="mbKicker"></span>
+              <div class="mb-title" id="mbTitle"></div>
+              <div class="mb-sub" id="mbSub"></div>
+            </div>
+          </div>
+          <div class="cal-toolbar">
+            <button class="cal-nav-btn" id="prevMonth">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h3 id="calMonthLabel">Enero 2027</h3>
+            <button class="cal-nav-btn" id="nextMonth">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          
+          <p class="cal-hint">● Punto lleno = la actividad inicia ese día · ○ Punto con aro = la actividad termina ese día.</p>
+          <div class="cal-legend">
+            <span><i style="background:var(--navy)"></i>Todas</span>
+            <span><i style="background:var(--green)"></i>Estudiantes</span>
+            <span><i style="background:var(--sky)"></i>Becas</span>
+            <span><i style="background:var(--yellow)"></i>Matrículas</span>
+            <span><i style="background:var(--red)"></i>Feriados</span>
+            <span><i style="background:var(--navy-2)"></i>Docentes/Admin</span>
+            <span><i style="background:var(--purple)"></i>Trámites</span>
+            <span><i style="background:var(--teal)"></i>Actividades</span>
+            <span><i style="background:var(--maroon)"></i>Admisión</span>
+          </div>
+        </div>
+
+        <div class="cal-sidebar">
+          <div class="filter-chips">
+            <button class="chip active" data-filter="all">Todas</button>
+            <button class="chip" data-filter="student">Estudiantes</button>
+            <button class="chip" data-filter="becas">Becas</button>
+            <button class="chip" data-filter="matriculas">Matrículas</button>
+            <button class="chip" data-filter="feriados">Feriados</button>
+            <button class="chip" data-filter="staff">Docentes y administrativos</button>
+            <button class="chip" data-filter="tramites">Trámites</button>
+            <button class="chip" data-filter="actividades">Actividades</button>
+            <button class="chip" data-filter="admision">Admisión</button> <!-- BOTÓN AÑADIDO -->
+          </div>
+
+          <div class="phrase-card">
+            <p>Siempre Autónoma, Por mi Patria Educaré.</p>
+            <small>Universidad Autónoma Tomás Frías</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA: BECAS -->
+    <section class="view" id="view-becas">
+      <div class="section-head">
+        <span class="kicker">Becas</span>
+        <h2>Convocatorias y postulaciones</h2>
+      </div>
+      <div id="becasContent"></div>
+    </section>
+
+    <!-- VISTA: MATRÍCULAS -->
+    <section class="view" id="view-matriculas">
+      <div class="section-head">
+        <span class="kicker">Matrículas</span>
+        <h2>Venta de matrícula, programación y trámites</h2>
+      </div>
+      <div id="matriculasContent"></div>
+    </section>
+
+    <!-- VISTA: ADMISIÓN -->
+    <section class="view" id="view-admision">
+      <div class="section-head">
+        <span class="kicker">Admisión</span>
+        <h2>PSA, preuniversitario y admisión especial</h2>
+      </div>
+      <div id="admisionContent"></div>
+    </section>
+
+    <!-- VISTA: ACTIVIDADES -->
+    <section class="view" id="view-actividades">
+      <div class="section-head">
+        <span class="kicker">Actividades</span>
+        <h2>Actividades académicas y conmemorativas</h2>
+      </div>
+      <div id="actividadesContent"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL DE ACTIVIDADES -->
+<div class="modal-backdrop" id="activityModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <button class="modal-close" id="modalClose" aria-label="Cerrar">✕</button>
+      <h3 id="modalTitle">Actividades</h3>
+      <div class="modal-date" id="modalDate"></div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN DE IMÁGENES
+   ============================================================ */
+const CONFIG_IMAGENES = {
+  logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWTp1LqyqPmM5hAGKhLhwzZb7ul9QBd-0c1ZZRiOW6PQ&s=10",
+  hero: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCWk20OSKtxtsidGRHMR6bH0Fh-lWRFe-noLOqwaggALySl46qsPefsIJD&s=10"
+};
+
+
+
+/* ============================================================
+   FOTOS Y TEMA DE CADA MES
+   ------------------------------------------------------------
+   Para cambiar la foto de un mes, pegue el enlace (o la ruta de
+   un archivo, por ejemplo "fotos/febrero.jpg") en "foto".
+   Si "foto" queda vacío se muestra un fondo azul con el título.
+   ============================================================ */
+const IMAGENES_MES = [
+  /* 0  Enero      */ { foto:'https://elpotosi.net/img/contents/images_640/2019/12/23/7b3f2ef3-dfac-41d7-96af-2a317f27934a.jpg', kicker:'Admisión y matrícula', titulo:'Preuniversitario y venta de matrícula',  sub:'Foto sugerida: estudiantes inscribiéndose / curso preuniversitario' },
+  /* 1  Febrero    */ { foto:'https://elpotosi.net/img/contents/images_980/2026/02/24/5b952403-8ecc-4fca-abc0-f25d9668d615.jpg', kicker:'Inicio de clases',     titulo:'Acto de inauguración del año académico', sub:'Foto sugerida: acto de inauguración (22 de febrero)' },
+  /* 2  Marzo      */ { foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxRR520PAVb2v6Zt6osHXpfyvhZk7RzkxGidbk5_0Ysw&s=10', kicker:'Vida universitaria',   titulo:'Matrícula ampliada y primera mesa de examen', sub:'Foto sugerida: estudiantes en clases o en el campus' },
+  /* 3  Abril      */ { foto:'https://www.utp.edu.pe/blog/sites/default/files/styles/articulos_banner/public/blog/consejosparaaprobarelexamendeadmisi%C3%B3n.jpg.webp?itok=_pNION98', kicker:'Evaluaciones',         titulo:'Primer parcial',                         sub:'Foto sugerida: estudiantes rindiendo examen' },
+  /* 4  Mayo       */ { foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKFcIdjc4Fuq6wwzVxw__z0BcAs1tLYwaBeIUxFVB7GnXTeI5E9doBCTsy&s=10', kicker:'Evaluación',           titulo:'Evaluación del desempeño docente',       sub:'Foto sugerida: aulas, laboratorios o clases' },
+  /* 5  Junio      */ { foto:'https://elpotosi.net/img/contents/images_980/2026/01/29/bda3f343-4621-4d0f-a9ab-e7ff3b5bc749.jpg', kicker:'6 de junio',           titulo:'Día del Docente Universitario',          sub:'Foto sugerida: docentes de la UATF' },
+  /* 6  Julio      */ { foto:'https://cdn.correodelsur.com/img/contents/images_980/2026/04/29/3fe2b0c7-3fb1-4bac-944f-4ace358a597d.jpg', kicker:'Receso de invierno',   titulo:'Autonomía Universitaria y Día del Trabajador', sub:'Foto sugerida: fachada de la universidad / trabajadores' },
+  /* 7  Agosto     */ { foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiFQSaNJ1jZCmyCnoUlq8JuuED3Qr_8vfceeZ8jfcyhMHdx9-23QsNY8T9&s=10', kicker:'Segundo semestre',     titulo:'Inicio del segundo semestre',            sub:'Foto sugerida: retorno a clases' },
+  /* 8  Septiembre */ { foto:'https://elpotosi.net/img/contents/images_980/2025/10/01/0ee5dc95-a823-4527-98d6-6fe1ae166b83.jpg', kicker:'Mes del estudiante',   titulo:'Feria Académica y Cultural · Día del Estudiante', sub:'Foto sugerida: estudiantes / stands de la feria (14 al 16)' },
+  /* 9  Octubre    */ { foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRAepvcQqdWiQdI1thx_ZFXKsbzLJNM-3BRv55U6Hzajg&s=10', kicker:'14 de octubre',        titulo:'Aniversario de la UATF',                 sub:'Foto sugerida: desfile y acto académico' },
+  /* 10 Noviembre  */ { foto:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnDV1UlrkSxsMAoUzZwa6244Xue60emJfKuUZaEituj_JNl6FVyq7sWaOx&s=10', kicker:'10 de noviembre',      titulo:'Gesta Libertaria de Potosí',             sub:'Foto sugerida: Cerro Rico / actos cívicos de Potosí' },
+  /* 11 Diciembre  */ { foto:'data:image/jpeg;base64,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', kicker:'Fin de gestión',       titulo:'Cierre de actividades 2027',             sub:'Foto sugerida: graduación o fin de año académico' }
+];
+
+function renderMonthBanner(m){
+  const cfg = IMAGENES_MES[m];
+  const img = document.getElementById('monthBannerImg');
+  document.getElementById('mbKicker').textContent = cfg.kicker;
+  document.getElementById('mbTitle').textContent = cfg.titulo;
+  document.getElementById('mbSub').textContent = cfg.foto ? '' : cfg.sub;
+  img.classList.remove('loaded');
+  if(cfg.foto){
+    img.onload = () => img.classList.add('loaded');
+    img.onerror = () => img.classList.remove('loaded');
+    img.src = cfg.foto;
+  } else {
+    img.removeAttribute('src');
+  }
+}
+
+/* ============================================================
+   DATOS Y LÓGICA DE EVENTOS
+   ============================================================ */
+const EVENTS = [
+  // --- CONFORMACIÓN PLANTEL DOCENTE (staff) ---
+  { start:'2026-11-30', end:'2027-02-19', title:'Concurso de Méritos docentes interinos', desc:'Desarrollo del proceso de selección y admisión docente mediante Concurso de Méritos para docentes extraordinarios en calidad de interinos (1ra y 2da convocatoria).', group:'staff', type:'period' },
+  { start:'2026-11-30', end:'2027-02-19', title:'Concurso de Méritos docentes ordinarios', desc:'Presentación de solicitudes, publicación de convocatorias y desarrollo del Concurso de Méritos y Examen de Competencia para docentes ordinarios.', group:'staff', type:'period' },
+  { start:'2026-12-17', title:'Entrega nómina plantel docente 1/2027', desc:'Entrega de la nómina del plantel docente 1/2027.', group:'staff', type:'deadline' },
+  { start:'2027-02-26', title:'Presentación planta docente al Vicerrectorado (Ordinarios y Extraordinarios)', desc:'Presentación a Vicerrectorado de la planta docente para la gestión 2027, adjuntando la designación de asignaturas, horario general, individual y plan de estudios vigente. (Planta Docente, ordinarios y extraordinarios).', group:'staff', type:'deadline' },
+  { start:'2027-03-26', title:'Presentación planta docente al Vicerrectorado (Ordinarios Contratados)', desc:'Presentación a Vicerrectorado de la planta docente para la gestión 2027, adjuntando la designación de asignaturas, horario general, individual y plan de estudios vigente. (Planta docente, ordinarios contratados).', group:'staff', type:'deadline' },
+  { start:'2027-06-21', end:'2027-07-30', title:'Selección docente 2do semestre', desc:'Proceso de selección docente para el periodo 2/2027.', group:'staff', type:'period' },
+  { start:'2027-06-21', end:'2027-08-03', title:'Presentación nóminas y designaciones 2do semestre', desc:'Presentación de nóminas y designaciones docentes para el segundo semestre.', group:'staff', type:'period' },
+
+  // --- PLANIFICACIÓN, EVALUACIÓN E INFORMES (staff) ---
+  { start:'2027-01-19', title:'Calendario Académico Específico Unidad Académica', desc:'Presentación del calendario académico específico de cada unidad académica.', group:'staff', type:'single' },
+  { start:'2027-02-19', title:'Informes Gestión 2026', desc:'Presentación de informes de la gestión 2026: Decanos, directores de Carrera, Responsables Académicos, Coordinadores, Docentes Investigadores y Jefes de Departamentos.', group:'staff', type:'single' },
+  { start:'2027-02-19',title:'Presentacion de comisiones', desc:'Presentación de las comisiones de: Investigación, Académica, Becas Estudiantiles, Posgrado, Extensión, Seguimiento a Graduados, Innovación Curricular y de Infraestructura y otras que la unidad académica.', group:'staff', type:'single' },
+  { start:'2027-05-01', end:'2027-05-31', title:'Evaluación desempeño docente (Semestral)', desc:'Evaluación al desempeño docente del sistema semestral.', group:'staff', type:'period' },
+  { start:'2027-09-01', end:'2027-09-30', title:'Evaluación desempeño docente (Anual)', desc:'Evaluación al desempeño docente del sistema anual.', group:'staff', type:'period' },
+  { start:'2027-11-22', end:'2028-01-21', title:'Evaluación docentes ordinarios contratados', desc:'Evaluación a docentes ordinarios contratados, gestión 2027.', group:'staff', type:'period' },
+
+  // --- BECAS (Celeste) ---
+  { start:'2027-01-18', title:'Convocatoria Beca Alimentación e Internado', desc:'Publicación de la Convocatoria a Beca Alimentación e Internado.', group:'becas', type:'single' },
+  { start:'2027-01-18', end:'2027-02-19', title:'Recepción solicitudes Beca Alimentación e Internado', desc:'Recepción de solicitudes a Beca Alimentación e Internado.', group:'becas', type:'period' },
+  { start:'2027-02-26', end:'2027-03-05', title:'Calificación Becas Alimentación e Internado', desc:'Calificación de Becas Alimentación e Internado.', group:'becas', type:'period' },
+  { start:'2027-03-12', title:'Entrega listas beneficiarios Beca Alimentación e Internado', desc:'Entrega de listas de beneficiarios a Beca Alimentación e Internado. Adjuntando el Informe de la Comisión, planilla obtenida del sistema informático, Dictamen Consejo de Carrera y Resolución de Consejo Facultativo.', group:'becas', type:'deadline' },
+  { start:'2027-01-18', title:'Convocatorias Becas: Auxiliar de Docencia, Investigación, Trabajo y Graduación', desc:'Publicación de Convocatorias para Becas: Auxiliar de Docencia, Investigación, Trabajo y Graduación.', group:'becas', type:'single' },
+  { start:'2027-01-19', end:'2027-02-15', title:'Presentación solicitudes Becas Auxiliar de Docencia, Investigación, Trabajo y Graduación', desc:'Presentación de solicitudes de postulación a las Becas: Auxiliar de Docencia, Investigación, Trabajo y Graduación.', group:'becas', type:'period' },
+  { start:'2027-02-16', end:'2027-02-19', title:'Evaluación solicitudes Becas Auxiliar de Docencia, Investigación, Trabajo y Graduación', desc:'Evaluación de las solicitudes presentadas a las Becas: Auxiliar de Docencia, Investigación, Trabajo y Graduación.', group:'becas', type:'period' },
+  { start:'2027-03-12', title:'Entrega nóminas beneficiarios Becas Auxiliar de Docencia, Investigación, Trabajo y Graduación', desc:'Entrega de las nóminas de beneficiarios a las Becas: Auxiliar de Docencia, Investigación, Trabajo y Graduación, adjuntando la documentación de respaldo (Dictamen de consejo de Carrera, Resolución Facultativa, Designaciones, tablas de calificación e informes), según circular a ser emitida por Vicerrectorado.', group:'becas', type:'deadline' },
+  { start:'2027-07-26', end:'2027-08-13', title:'Informe evaluación continuidad becas (Sistema Semestral)', desc:'Informe de evaluación a las distintas Becas respecto al desempeño académico, para la continuidad de la designación como beneficiario, en conformidad a la circular a ser emitida por Vicerrectorado. (Sistema Semestral).', group:'becas', type:'period' },
+  { start:'2027-08-16', end:'2027-08-25', title:'Informe evaluación continuidad becas (Sistema Anual)', desc:'Informe de evaluación a las distintas Becas respecto al desempeño académico, para la continuidad de la designación como beneficiario, en conformidad a la circular a ser emitida por Vicerrectorado. (Sistema Anual).', group:'becas', type:'period' },
+  { start:'2027-09-03', title:'Entrega nóminas nuevos beneficiarios becas', desc:'Entrega de las nóminas de nuevos beneficiarios a las distintas Becas (Después de la evaluación), exceptuando beca alimentación, sujeto a cronograma interno en coordinación con el Departamento de Bienestar Universitario.', group:'becas', type:'deadline' },
+  { start:'2027-08-18', end:'2027-08-25', title:'Convocatoria plazas vacantes becas', desc:'Convocatoria para plazas vacantes de becas estudiantiles.', group:'becas', type:'period' },
+
+  // --- MATRÍCULA (Amarillo) ---
+  { start:'2027-01-13', end:'2027-03-05', title:'Venta de matrícula universitaria 1/2027', desc:'Venta de matrícula universitaria del primer periodo.', group:'matriculas', type:'period' },
+  { start:'2027-07-01', end:'2027-08-13', title:'Venta de matrícula universitaria 2/2027', desc:'Venta de matrícula universitaria del segundo periodo.', group:'matriculas', type:'period' },
+  { start:'2027-03-08', end:'2027-03-19', title:'Matrícula ampliada 1/2027 (+50%)', desc:'Venta de matrícula universitaria ampliada con recargo del 50%.', group:'matriculas', type:'period' },
+  { start:'2027-03-22', end:'2027-03-30', title:'Matrícula ampliada 1/2027 (+100%)', desc:'Venta de matrícula universitaria ampliada con recargo del 100%.', group:'matriculas', type:'period' },
+  { start:'2027-08-16', end:'2027-08-24', title:'Matrícula ampliada 2/2027 (+50%)', desc:'Venta de matrícula universitaria ampliada con recargo del 50%.', group:'matriculas', type:'period' },
+  { start:'2027-08-25', end:'2027-08-31', title:'Matrícula ampliada 2/2027 (+100%)', desc:'Venta de matrícula universitaria ampliada con recargo del 100%.', group:'matriculas', type:'period' },
+
+  // --- TRÁMITES (Violeta) ---
+  { start:'2027-01-14', end:'2027-03-31', title:'Trámites académicos 1/2027', desc:'Traspasos de universidad, Suspensión de Estudios, Readmisión de Estudios, Transferencia de Carrera (Central – Sede - Central), Cambios de carrera.', group:'tramites', type:'period' },
+  { start:'2027-07-05', end:'2027-08-31', title:'Trámites académicos 2/2027', desc:'Traspasos de universidad, Suspensión de Estudios, Readmisión de Estudios, Transferencia de Carrera (Central – Sede - Central), Cambios de carrera.', group:'tramites', type:'period' },
+
+  // --- ADMISIÓN (Bordo) ---
+  // PRIMER SEMESTRE Y SISTEMA ANUAL
+  { start:'2026-11-17', end:'2026-12-09', title:'Inscripciones 1ra PSA (1er semestre)', desc:'Inscripciones a la primera Prueba de Suficiencia Académica para el primer semestre y sistema anual.', group:'admision', type:'period' },
+  { start:'2026-12-10', title:'Aplicación 1ra PSA (1er semestre)', desc:'Aplicación de la primera Prueba de Suficiencia Académica.', group:'admision', type:'single' },
+  { start:'2027-02-01', end:'2027-02-25', title:'Inscripciones 2da PSA (1er semestre)', desc:'Inscripciones a la segunda Prueba de Suficiencia Académica para el primer semestre y sistema anual.', group:'admision', type:'period' },
+  { start:'2027-02-26', title:'Aplicación 2da PSA (1er semestre)', desc:'Aplicación de la segunda Prueba de Suficiencia Académica.', group:'admision', type:'single' },
+  
+  // SEGUNDO SEMESTRE
+  { start:'2027-06-14', end:'2027-07-07', title:'Inscripciones 1ra PSA (2do semestre)', desc:'Inscripciones a la primera Prueba de Suficiencia Académica para el segundo semestre.', group:'admision', type:'period' },
+  { start:'2027-07-08', title:'Aplicación 1ra PSA (2do semestre)', desc:'Aplicación de la primera Prueba de Suficiencia Académica.', group:'admision', type:'single' },
+  { start:'2027-07-09', end:'2027-08-11', title:'Inscripciones 2da PSA (2do semestre)', desc:'Inscripciones a la segunda Prueba de Suficiencia Académica para el segundo semestre.', group:'admision', type:'period' },
+  { start:'2027-08-12', title:'Aplicación 2da PSA (2do semestre)', desc:'Aplicación de la segunda Prueba de Suficiencia Académica.', group:'admision', type:'single' },
+
+  // CURSO PREUNIVERSITARIO
+  { start:'2027-01-14', end:'2027-01-21', title:'Inscripciones Curso Preuniversitario', desc:'Inscripciones al Curso Preuniversitario.', group:'admision', type:'period' },
+  { start:'2027-01-25', end:'2027-02-18', title:'Desarrollo Curso Preuniversitario', desc:'Clases del Curso Preuniversitario 2027.', group:'admision', type:'period' },
+  { start:'2027-02-19', title:'Presentación de Resultados Curso Preuniversitario', desc:'Presentación de resultados del Curso Preuniversitario.', group:'admision', type:'single' },
+
+  // ADMISIÓN ESPECIAL - PERIODO 1/2027
+  { start:'2026-11-25', title:'Publicación convocatoria Admisión Especial 1/2027', desc:'Publicación de la convocatoria de admisión especial periodo 1/2027.', group:'admision', type:'single' },
+  { start:'2026-11-25', end:'2027-01-15', title:'Recepción folders Admisión Especial 1/2027', desc:'Recepción de folders y solicitudes de admisión especial 1/2027.', group:'admision', type:'period' },
+  { start:'2027-01-18', end:'2027-01-21', title:'Envío folders a Carreras (Admisión Especial 1/2027)', desc:'Envío de folders a las Carreras para su evaluación.', group:'admision', type:'period' },
+  { start:'2027-01-29', title:'Entrega nóminas admitidos Admisión Especial 1/2027', desc:'Fecha límite de entrega de nóminas de postulantes admitidos a la DSA.', group:'admision', type:'deadline' },
+
+  // ADMISIÓN ESPECIAL - PERIODO 2/2027
+  { start:'2027-06-14', title:'Publicación convocatoria Admisión Especial 2/2027', desc:'Publicación de la convocatoria de admisión especial periodo 2/2027.', group:'admision', type:'single' },
+  { start:'2027-06-22', end:'2027-07-08', title:'Recepción folders Admisión Especial 2/2027', desc:'Recepción de folders y solicitudes de admisión especial 2/2027.', group:'admision', type:'period' },
+  { start:'2027-07-26', end:'2027-07-30', title:'Envío folders a Carreras (Admisión Especial 2/2027)', desc:'Envío de folders a las Carreras para su evaluación.', group:'admision', type:'period' },
+  { start:'2027-08-13', title:'Entrega nóminas admitidos Admisión Especial 2/2027', desc:'Fecha límite de entrega de nóminas de postulantes admitidos a la DSA.', group:'admision', type:'deadline' },
+
+  // --- ACTIVIDADES ACADÉMICAS (Teal) ---
+  { start:'2027-01-13', end:'2027-03-31', title:'Programación de asignaturas 1/2027', desc:'Programación de asignaturas del primer semestre.', group:'actividades', type:'period' },
+  { start:'2027-07-01', end:'2027-08-31', title:'Programación de asignaturas 2/2027', desc:'Programación de asignaturas del segundo semestre.', group:'actividades', type:'period' },
+  { start:'2027-02-17', title:'Publicación de horarios', desc:'Publicación en vitrinas y página web de los horarios de las asignaturas de las Unidades Académicas.', group:'actividades', type:'deadline' },
+  { start:'2027-03-29', end:'2027-04-30', title:'Apertura/cierre sistema – 1er Parcial (Semestral)', desc:'Apertura y cierre del Sistema Informático para subir calificaciones del primer parcial (sistema semestral).', group:'actividades', type:'period' },
+  { start:'2027-05-24', end:'2027-06-18', title:'Apertura/cierre sistema – 2do Parcial (Semestral)', desc:'Apertura y cierre del Sistema Informático para subir calificaciones del segundo parcial (sistema semestral).', group:'actividades', type:'period' },
+  { start:'2027-06-28', end:'2027-07-08', title:'Apertura/cierre sistema – 3er Parcial y Finales (Semestral)', desc:'Apertura y cierre del Sistema Informático para subir calificaciones del tercer parcial, finales y 2da instancia (sistema semestral).', group:'actividades', type:'period' },
+  { start:'2027-06-01', end:'2027-06-30', title:'Apertura/cierre sistema – 1er Parcial (Anual)', desc:'Apertura y cierre del Sistema Informático para subir calificaciones del primer parcial (sistema anual).', group:'actividades', type:'period' },
+  { start:'2027-08-09', end:'2027-08-20', title:'Apertura/cierre sistema – 2do Parcial (Anual)', desc:'Apertura y cierre del Sistema Informático para subir calificaciones del segundo parcial (sistema anual).', group:'actividades', type:'period' },
+  { start:'2027-11-22', end:'2027-12-17', title:'Apertura/cierre sistema – 3er Parcial y Finales (Anual)', desc:'Apertura y cierre del Sistema Informático para subir calificaciones del tercer parcial, finales y 2da instancia (sistema anual).', group:'actividades', type:'period' },
+  { start:'2027-04-02', title:'Cronograma Viajes Prácticas de Campo (1/2027)', desc:'Presentación de la programación del Cronograma de Viajes de Prácticas de Campo (sistema anual y semestral 1/2027).', group:'actividades', type:'deadline' },
+  { start:'2027-08-30', title:'Cronograma Viajes Prácticas de Campo (2/2027)', desc:'Presentación de la programación del Cronograma de Viajes de Prácticas de Campo (sistema semestral 2/2027).', group:'actividades', type:'deadline' },
+  { start:'2027-02-19', title:'Curso de Temporada - Verano (resultados)', desc:'Fecha límite de entrega de resultados del Curso de Temporada - Verano.', group:'actividades', type:'deadline' },
+  { start:'2027-03-19', title:'Primera Mesa de Examen', desc:'Fecha límite de entrega de resultados de la Primera Mesa de Examen.', group:'actividades', type:'deadline' },
+  { start:'2027-08-20', title:'Segunda Mesa de Examen', desc:'Fecha límite de entrega de resultados de la Segunda Mesa de Examen.', group:'actividades', type:'deadline' },
+  { start:'2027-07-05', end:'2027-07-09', title:'Entrega Planillas Calificaciones 1/2027', desc:'Entrega de Planillas de Calificaciones del primer semestre.', group:'actividades', type:'period' },
+  { start:'2027-12-13', end:'2027-12-17', title:'Entrega Planillas Calificaciones Anual y 2/2027', desc:'Entrega de Planillas de Calificaciones del sistema anual y del segundo semestre.', group:'actividades', type:'period' },
+  { start:'2027-09-14', end:'2027-09-16', title:'Feria Académica y Cultural 2027', desc:'Feria Académica y Cultural de la UATF.', group:'actividades', type:'period', allDays:true },
+  { start:'2027-10-14', title:'Aniversario UATF', desc:'Acto Académico y desfile en conmemoración al Aniversario de Fundación de la Universidad Autónoma "Tomás Frías".', group:'actividades', type:'single' },
+
+  // --- ESTUDIANTES (Verde) ---
+  { start:'2027-02-22', end:'2027-07-09', title:'Primer semestre 2027', desc:'Desarrollo del primer semestre y sistema anual.', group:'student', type:'period' },
+  { start:'2027-08-02', end:'2027-12-17', title:'Segundo semestre 2027', desc:'Desarrollo del segundo semestre.', group:'student', type:'period' },
+  { start:'2027-12-17', title:'Fin de actividades 2027', desc:'Finalización de actividades académicas de la gestión.', group:'student', type:'single' },
+
+  // --- RECESOS (Azul Marino) ---
+  { start:'2027-07-12', end:'2027-07-23', title:'Receso de invierno', desc:'Receso universitario de invierno (2 semanas).', group:'recesos', type:'period' },
+  { start:'2027-12-20', end:'2028-01-07', title:'Receso de fin de gestión', desc:'Receso universitario de fin de gestión (3 semanas).', group:'recesos', type:'period' },
+  { start:'2027-07-26', title:'Retorno actividades administrativas', desc:'Retorno a actividades administrativas después del receso de invierno.', group:'recesos', type:'single' },
+  { start:'2028-01-10', title:'Retorno a actividades tras receso de fin de gestión', desc:'Retorno a actividades después del receso de fin de gestión.', group:'recesos', type:'single' },
+
+  // --- FERIADOS (Rojo) ---
+  { start:'2027-01-01', title:'Feriado — Año Nuevo', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-01-22', title:'Feriado — Estado Plurinacional', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-02-08', end:'2027-02-09', title:'Feriado — Carnaval', desc:'Días feriados por Carnaval.', group:'feriados', type:'period' },
+  { start:'2027-03-26', title:'Feriado — Viernes Santo', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-05-01', title:'Feriado — Día del Trabajo', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-05-27', title:'Feriado — Corpus Christi', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-06-06', title:'Día del Docente Universitario', desc:'Día conmemorativo.', group:'feriados', type:'single' },
+  { start:'2027-06-21', title:'Feriado — Año Nuevo Aymara', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-07-18', title:'Día del Trabajador Universitario', desc:'Día conmemorativo.', group:'feriados', type:'single' },
+  { start:'2027-07-25', title:'Día de la Autonomía Universitaria', desc:'Día conmemorativo.', group:'feriados', type:'single' },
+  { start:'2027-08-06', title:'Feriado — Independencia', desc:'Día feriado nacional.', group:'feriados', type:'single' },
+  { start:'2027-09-21', title:'Día del Estudiante Universitario', desc:'Día conmemorativo.', group:'feriados', type:'single' },
+  { start:'2027-10-15', title:'Feriado — Fundación UATF', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-11-02', title:'Feriado — Todos los Difuntos', desc:'Día feriado.', group:'feriados', type:'single' },
+  { start:'2027-11-10', title:'Feriado — Gesta Libertaria', desc:'Día feriado departamental.', group:'feriados', type:'single' },
+  { start:'2027-12-25', title:'Feriado — Navidad', desc:'Día feriado.', group:'feriados', type:'single' }
+];
+
+/* ============================================================
+   CONFIGURACIÓN DE LAS PREGUNTAS FRECUENTES (FAQ)
+   ============================================================ */
+const FAQ_CONFIG = [
+  {
+    id: 'clases',
+    label: '¿Cuándo empiezan las clases?',
+    subtitle: 'Inicio de clases · Gestión 2027',
+    items: [
+      { title: 'Primer semestre y sistema anual', group: 'student',
+        time: { ev: 'Primer semestre 2027', only: 'start' },
+        note: 'Inicio de las actividades académicas de la gestión 2027.' },
+      { title: 'Segundo semestre', group: 'student',
+        time: { ev: 'Segundo semestre 2027', only: 'start' },
+        note: 'Las clases se reanudan después del receso de invierno.' }
+    ]
+  },
+  {
+    id: 'matricula',
+    label: '¿Cuándo puedo matricularme?',
+    subtitle: 'Venta de matrícula universitaria',
+    items: [
+      { title: 'Periodo 1/2027', group: 'matriculas', lines: [
+        { label: 'Venta de matrícula', ev: 'Venta de matrícula universitaria 1/2027' },
+        { label: 'Ampliada (+50%)', ev: 'Matrícula ampliada 1/2027 (+50%)' },
+        { label: 'Ampliada (+100%)', ev: 'Matrícula ampliada 1/2027 (+100%)' }
+      ] },
+      { title: 'Periodo 2/2027', group: 'matriculas', lines: [
+        { label: 'Venta de matrícula', ev: 'Venta de matrícula universitaria 2/2027' },
+        { label: 'Ampliada (+50%)', ev: 'Matrícula ampliada 2/2027 (+50%)' },
+        { label: 'Ampliada (+100%)', ev: 'Matrícula ampliada 2/2027 (+100%)' }
+      ] }
+    ]
+  },
+  {
+    id: 'beca',
+    label: '¿Cuándo puedo postular a una beca?',
+    subtitle: 'Convocatorias y postulaciones de becas',
+    items: [
+      { title: 'Beca Alimentación e Internado', group: 'becas', lines: [
+        { label: 'Convocatoria', ev: 'Convocatoria Beca Alimentación e Internado' },
+        { label: 'Recepción de solicitudes', ev: 'Recepción solicitudes Beca Alimentación e Internado' }
+      ] },
+      { title: 'Becas Auxiliar de Docencia, Investigación, Trabajo y Graduación', group: 'becas', lines: [
+        { label: 'Convocatoria', ev: 'Convocatorias Becas: Auxiliar de Docencia, Investigación, Trabajo y Graduación' },
+        { label: 'Presentación de solicitudes', ev: 'Presentación solicitudes Becas Auxiliar de Docencia, Investigación, Trabajo y Graduación' }
+      ] },
+      { title: 'Plazas vacantes (segundo semestre)', group: 'becas', lines: [
+        { label: 'Convocatoria', ev: 'Convocatoria plazas vacantes becas' }
+      ] }
+    ]
+  },
+  {
+    id: 'vacaciones',
+    label: '¿Cuándo tenemos vacaciones?',
+    subtitle: 'Recesos universitarios',
+    items: [
+      { title: 'Receso de invierno', group: 'recesos',
+        time: { ev: 'Receso de invierno' },
+        note: 'Duración: 2 semanas.',
+        lines: [
+          { label: 'Retorno administrativo', ev: 'Retorno actividades administrativas', only: 'start' },
+          { label: 'Reinicio de clases', ev: 'Segundo semestre 2027', only: 'start' }
+        ] },
+      { title: 'Receso de fin de gestión', group: 'recesos',
+        time: { ev: 'Receso de fin de gestión' },
+        note: 'Duración: 3 semanas.' }
+    ]
+  },
+  {
+    id: 'final',
+    label: '¿Cuándo finalizan las clases?',
+    subtitle: 'Fin de clases · Gestión 2027',
+    items: [
+      { title: 'Primer semestre', group: 'student',
+        time: { ev: 'Primer semestre 2027', only: 'end' },
+        note: 'Finalización de las clases del primer semestre.' },
+      { title: 'Segundo semestre y sistema anual', group: 'student',
+        time: { ev: 'Segundo semestre 2027', only: 'end' },
+        note: 'Finalización de las actividades académicas de la gestión 2027.' }
+    ]
+  },
+  {
+    id: 'admision',
+    label: '¿Cuáles son las fechas de admisión?',
+    subtitle: 'Admisión estudiantil 2027',
+    items: [
+      { title: 'Prueba de Suficiencia Académica · 1er semestre y sistema anual', group: 'admision', lines: [
+        { label: '1ra convocatoria · inscripciones', ev: 'Inscripciones 1ra PSA (1er semestre)',
+          also: { label: 'prueba', ev: 'Aplicación 1ra PSA (1er semestre)' } },
+        { label: '2da convocatoria · inscripciones', ev: 'Inscripciones 2da PSA (1er semestre)',
+          also: { label: 'prueba', ev: 'Aplicación 2da PSA (1er semestre)' } }
+      ] },
+      { title: 'Prueba de Suficiencia Académica · 2do semestre', group: 'admision', lines: [
+        { label: '1ra convocatoria · inscripciones', ev: 'Inscripciones 1ra PSA (2do semestre)',
+          also: { label: 'prueba', ev: 'Aplicación 1ra PSA (2do semestre)' } },
+        { label: '2da convocatoria · inscripciones', ev: 'Inscripciones 2da PSA (2do semestre)',
+          also: { label: 'prueba', ev: 'Aplicación 2da PSA (2do semestre)' } }
+      ] },
+      { title: 'Curso Preuniversitario', group: 'admision', lines: [
+        { label: 'Inscripciones', ev: 'Inscripciones Curso Preuniversitario' },
+        { label: 'Desarrollo del curso', ev: 'Desarrollo Curso Preuniversitario' },
+        { label: 'Resultados', ev: 'Presentación de Resultados Curso Preuniversitario' }
+      ] },
+      { title: 'Admisión especial', group: 'admision', lines: [
+        { label: 'Periodo 1/2027 · recepción de folders', ev: 'Recepción folders Admisión Especial 1/2027' },
+        { label: 'Periodo 2/2027 · recepción de folders', ev: 'Recepción folders Admisión Especial 2/2027' }
+      ] }
+    ]
+  }
+];
+
+/* ============================================================
+   UTILIDADES Y ESTADO
+   ============================================================ */
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DOW = ['L','M','M','J','V','S','D'];
+
+function toDate(str){ const [y,m,d]=str.split('-').map(Number); return new Date(y,m-1,d); }
+function isoDate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtRange(start,end){
+  const s = toDate(start), e = end ? toDate(end) : null;
+  const sStr = `${s.getDate()} ${MONTHS[s.getMonth()]} ${s.getFullYear()}`;
+  if(!e) return sStr;
+  if(isoDate(s)===isoDate(e)) return sStr;
+  const eStr = `${e.getDate()} ${MONTHS[e.getMonth()]} ${e.getFullYear()}`;
+  return `Del ${sStr} al ${eStr}`;
+}
+function fmtFullDate(iso){
+  const d = toDate(iso);
+  return `${d.getDate()} de ${MONTHS[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+const state = { currentMonth: 0, currentYear: 2027, selectedDate: null, activeFilter: 'all' };
+
+function getEventsForDay(iso) {
+  return EVENTS.filter(ev => {
+    if (state.activeFilter !== 'all' && ev.group !== state.activeFilter) return false;
+    if (ev.type === 'period') {
+      return iso === ev.start || iso === ev.end || (ev.allDays && iso > ev.start && iso < ev.end);
+    } else {
+      return iso === ev.start;
+    }
+  });
+}
+
+/* ============================================================
+   NAVEGACIÓN Y UI
+   ============================================================ */
+const app = document.getElementById('app');
+const sidebar = document.getElementById('sidebar');
+const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+const menuBtn = document.getElementById('menuBtn');
+const collapseBtn = document.getElementById('collapseBtn');
+const collapseLabel = document.getElementById('collapseLabel');
+
+function navigate(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id === 'view-'+view));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.toggle('active', l.dataset.nav === view));
+  sidebar.classList.remove('open');
+  sidebarBackdrop.classList.remove('open');
+  if(menuBtn) menuBtn.setAttribute('aria-expanded','false');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.querySelectorAll('[data-nav]').forEach(el=>{
+  el.addEventListener('click', (e)=>{ e.preventDefault(); navigate(el.dataset.nav); });
+});
+
+menuBtn.addEventListener('click', ()=>{
+  const open = sidebar.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open);
+  sidebarBackdrop.classList.toggle('open', open);
+});
+sidebarBackdrop.addEventListener('click', ()=>{
+  sidebar.classList.remove('open');
+  sidebarBackdrop.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded','false');
+});
+
+collapseBtn.addEventListener('click', ()=>{
+  const collapsed = app.classList.toggle('collapsed');
+  collapseLabel.textContent = collapsed ? 'Abrir menú' : 'Cerrar menú';
+});
+
+const hour = new Date().getHours();
+const greetingEl = document.getElementById('greeting');
+if (hour < 12) greetingEl.textContent = '¡Buenos días! · Gestión 2027';
+else if (hour < 19) greetingEl.textContent = '¡Buenas tardes! · Gestión 2027';
+else greetingEl.textContent = '¡Buenas noches! · Gestión 2027';
+
+/* ============================================================
+   RENDERIZADO DE PREGUNTAS FRECUENTES (FAQ)
+   ============================================================ */
+const faqGrid = document.getElementById('faqGrid');
+
+FAQ_CONFIG.forEach(faq => {
+  const btn = document.createElement('button');
+  btn.className = 'faq-btn';
+  btn.innerHTML = `
+    ${faq.label}
+    <div class="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+  `;
+  
+  // Todas las preguntas abren una ventana emergente; ninguna cambia de sección.
+  btn.addEventListener('click', () => showFaqModal(faq));
+  
+  faqGrid.appendChild(btn);
+});
+
+const FAQ_BORDER = {
+  student: 'var(--navy)', becas: 'var(--sky)', matriculas: 'var(--yellow)',
+  feriados: 'var(--red)', staff: 'var(--navy-2)', tramites: 'var(--purple)',
+  actividades: 'var(--teal)', admision: 'var(--maroon)', recesos: 'var(--navy)'
+};
+
+// Las fechas se leen directamente de EVENTS (datos del calendario).
+function faqDate(ref) {
+  const ev = EVENTS.find(e => e.title === ref.ev);
+  if (!ev) return '';
+  if (ref.only === 'start') return fmtRange(ev.start);
+  if (ref.only === 'end') return fmtRange(ev.end || ev.start);
+  return fmtRange(ev.start, ev.end);
+}
+
+function showFaqModal(faq) {
+  modalTitle.textContent = faq.label;
+  modalDate.textContent = faq.subtitle || 'Calendario Académico 2027';
+  
+  let html = '';
+  faq.items.forEach(item => {
+    const color = FAQ_BORDER[item.group] || 'var(--navy)';
+    let inner = `<h4>${item.title}</h4>`;
+    if (item.time) inner += `<span class="ma-time">${faqDate(item.time)}</span>`;
+    if (item.note) inner += `<p>${item.note}</p>`;
+    if (item.lines) {
+      inner += '<p>' + item.lines.map(l => {
+        let t = `<strong style="color:var(--navy)">${l.label}:</strong> ${faqDate(l)}`;
+        if (l.also) t += ` · <strong style="color:var(--navy)">${l.also.label}:</strong> ${faqDate(l.also)}`;
+        return t;
+      }).join('<br>') + '</p>';
+    }
+    html += `<div class="modal-act-item" style="border-left-color:${color}">${inner}</div>`;
+  });
+  
+  modalBody.innerHTML = html;
+  modalBody.scrollTop = 0;
+  activityModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+/* ============================================================
+   CALENDARIO
+   ============================================================ */
+const calGrid = document.getElementById('calGrid');
+const calMonthLabel = document.getElementById('calMonthLabel');
+
+function renderCalendar(){
+  const { currentYear:y, currentMonth:m } = state;
+  calMonthLabel.textContent = `${MONTHS[m]} ${y}`;
+  renderMonthBanner(m);
+
+  const first = new Date(y, m, 1);
+  const startDay = (first.getDay()+6)%7;
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const todayIso = isoDate(new Date());
+
+  let html = DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<startDay;i++) html += `<div class="cal-day empty"></div>`;
+
+  for(let d=1; d<=daysInMonth; d++){
+    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const date = new Date(y, m, d);
+    const dow = date.getDay();
+    const isWeekend = (dow===0 || dow===6);
+    
+    const evs = getEventsForDay(iso);
+    const groups = [...new Set(evs.map(e=>e.group))];
+    const PRIORITY = ['feriados','recesos','admision','becas','matriculas','tramites','actividades','staff','student'];
+    const primaryGroup = PRIORITY.find(g=>groups.includes(g)) || groups[0];
+
+    const classes = ['cal-day'];
+    if(isWeekend) classes.push('weekend');
+    if(iso===todayIso) classes.push('today');
+    if(iso===state.selectedDate) classes.push('selected');
+    if(primaryGroup){
+      classes.push(['student','becas','matriculas','feriados','tramites','actividades','admision','recesos'].includes(primaryGroup) ? 'bg-'+primaryGroup : 'bg-other');
+    }
+
+    let indicatorsHtml = '';
+    if(groups.length > 0){
+      indicatorsHtml = `<div class="indicators">${groups.map(g=>{
+        const fin = evs.filter(e=>e.group===g).every(e=>e.type==='period' && e.end && iso===e.end && iso!==e.start);
+        return `<span class="ind-bar c-${g}${fin?' fin':''}"></span>`;
+      }).join('')}</div>`;
+    }
+
+    html += `<button class="${classes.join(' ')}" data-date="${iso}" aria-label="${fmtFullDate(iso)}">
+      <span class="num">${d}</span>
+      ${indicatorsHtml}
+    </button>`;
+  }
+  calGrid.innerHTML = html;
+
+  calGrid.querySelectorAll('.cal-day:not(.empty)').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.selectedDate = btn.dataset.date;
+      calGrid.querySelectorAll('.cal-day.selected').forEach(el=>el.classList.remove('selected'));
+      btn.classList.add('selected');
+      openModal(btn.dataset.date);
+    });
+  });
+}
+
+document.getElementById('prevMonth').addEventListener('click', ()=>{
+  state.currentMonth--; if(state.currentMonth<0){state.currentMonth=11; state.currentYear--;}
+  state.selectedDate = null; renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', ()=>{
+  state.currentMonth++; if(state.currentMonth>11){state.currentMonth=0; state.currentYear++;}
+  state.selectedDate = null; renderCalendar();
+});
+
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    state.activeFilter = chip.dataset.filter;
+    renderCalendar();
+  });
+});
+
+/* ============================================================
+   MODAL (Ventana emergente de actividades)
+   ============================================================ */
+const activityModal = document.getElementById('activityModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalDate = document.getElementById('modalDate');
+const modalBody = document.getElementById('modalBody');
+const modalClose = document.getElementById('modalClose');
+
+const GROUP_NAMES = {
+  student: 'Estudiantes',
+  becas: 'Becas',
+  matriculas: 'Matrículas',
+  feriados: 'Feriados',
+  admision: 'Admisión',
+  recesos: 'Recesos',
+  staff: 'Docentes y administrativos',
+  tramites: 'Trámites',
+  actividades: 'Actividades',
+  other: 'General'
+};
+
+function openModal(iso) {
+  const evs = getEventsForDay(iso);
+  
+  modalTitle.textContent = "Actividades";
+  modalDate.textContent = fmtFullDate(iso);
+  
+  let html = '';
+  
+  if (evs.length === 0) {
+    html += `<p style="text-align:center;color:var(--text-soft);padding:1rem">No hay actividades registradas para este día.</p>`;
+  } else {
+    html += evs.map(ev => {
+      let title = ev.title;
+      let timeStr = fmtRange(ev.start, ev.end);
+      
+      if (ev.type === 'period') {
+        if (iso === ev.start && iso === ev.end) {
+           title = `${ev.title}`;
+        } else if (iso === ev.start) {
+           title = `Inicia: ${ev.title}`;
+        } else if (iso === ev.end) {
+           title = `Termina: ${ev.title}`;
+        }
+      }
+      
+      let borderColor = 'var(--navy)';
+      if (ev.group === 'student') borderColor = 'var(--green)';
+      else if (ev.group === 'becas') borderColor = 'var(--sky)';
+      else if (ev.group === 'matriculas') borderColor = 'var(--yellow)';
+      else if (ev.group === 'feriados') borderColor = 'var(--red)';
+      else if (ev.group === 'staff') borderColor = 'var(--navy-2)';
+      else if (ev.group === 'tramites') borderColor = 'var(--purple)';
+      else if (ev.group === 'actividades') borderColor = 'var(--teal)';
+      else if (ev.group === 'admision') borderColor = 'var(--maroon)';
+      
+      return `
+      <div class="modal-act-item" style="border-left-color:${borderColor}">
+        <span class="ma-cat c-${ev.group}">${GROUP_NAMES[ev.group] || ev.group}</span>
+        <h4>${title}</h4>
+        <span class="ma-time">${timeStr}</span>
+        <p>${ev.desc}</p>
+      </div>
+    `}).join('');
+  }
+  
+  modalBody.innerHTML = html;
+  activityModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  activityModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+modalClose.addEventListener('click', closeModal);
+activityModal.addEventListener('click', (e) => {
+  if (e.target === activityModal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && activityModal.classList.contains('open')) closeModal();
+});
+
+/* ============================================================
+   INICIALIZACIÓN Y CARRUSEL
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  const headerLogo = document.getElementById('headerLogo');
+  if (CONFIG_IMAGENES.logo) {
+    headerLogo.innerHTML = `<img src="${CONFIG_IMAGENES.logo}" alt="Escudo UATF" onerror="this.style.display='none';this.parentElement.textContent='U';">`;
+  }
+
+  const welcomeHeroImg = document.getElementById('welcomeHeroImg');
+  if (CONFIG_IMAGENES.hero) {
+    welcomeHeroImg.style.backgroundImage = `url('${CONFIG_IMAGENES.hero}')`;
+  }
+});
+
+renderCalendar();
+
+/* ============================================================
+   SECCIONES ESPECÍFICAS
+   ============================================================ */
+function renderSection(containerId, catName, filterGroup) {
+  const evs = EVENTS.filter(e => e.group === filterGroup)
+    .sort((a,b) => a.start.localeCompare(b.start));
+  
+  let html = `<div class="info-block"><h3>${catName} <span class="tag-mini">2027</span></h3><ul class="info-list">`;
+  
+  if (evs.length === 0) {
+    html += `<li style="display:block;color:var(--text-soft)">No hay fechas registradas.</li>`;
+  } else {
+    evs.forEach(ev => {
+      html += `<li>
+        <div>
+          <span class="info-title">${ev.title}</span>
+          <span class="info-desc">${ev.desc}</span>
+        </div>
+        <time class="info-date">${fmtRange(ev.start, ev.end)}</time>
+      </li>`;
+    });
+  }
+  html += `</ul></div>`;
+  document.getElementById(containerId).innerHTML = html;
+}
+
+function renderSectionMultiple(containerId, catName, filterGroups) {
+  const evs = EVENTS.filter(e => filterGroups.includes(e.group))
+    .sort((a,b) => a.start.localeCompare(b.start));
+  
+  let html = `<div class="info-block"><h3>${catName} <span class="tag-mini">2027</span></h3><ul class="info-list">`;
+  
+  if (evs.length === 0) {
+    html += `<li style="display:block;color:var(--text-soft)">No hay fechas registradas.</li>`;
+  } else {
+    evs.forEach(ev => {
+      html += `<li>
+        <div>
+          <span class="info-title">${ev.title}</span>
+          <span class="info-desc">${ev.desc}</span>
+        </div>
+        <time class="info-date">${fmtRange(ev.start, ev.end)}</time>
+      </li>`;
+    });
+  }
+  html += `</ul></div>`;
+  document.getElementById(containerId).innerHTML = html;
+}
+
+renderSection('becasContent', 'Convocatorias y postulaciones', 'becas');
+renderSectionMultiple('matriculasContent', 'Venta de matrícula, programación y trámites', ['matriculas', 'tramites']);
+renderSection('admisionContent', 'Pruebas y cursos de admisión', 'admision');
+renderSection('actividadesContent', 'Actividades académicas y conmemorativas', 'actividades');
+</script>
+</body>
+</html>
